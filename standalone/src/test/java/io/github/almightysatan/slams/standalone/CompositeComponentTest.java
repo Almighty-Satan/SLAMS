@@ -160,9 +160,49 @@ public class CompositeComponentTest {
         Assertions.assertEquals("Hello World", eval.apply("Hello <if_num_eq:150:150:World:Earth>"));
         Assertions.assertEquals("Hello Earth", eval.apply("Hello <if_num_eq:100:150:World:Earth>"));
         Assertions.assertEquals("Hello 3", eval.apply("Hello <add:1:2>"));
+        Assertions.assertEquals(Placeholder.INVALID_ARGUMENTS, eval.apply("<add:X:2>"));
+        Assertions.assertEquals(Placeholder.INVALID_ARGUMENTS, eval.apply("<add:1:X>"));
+        Assertions.assertEquals(Placeholder.INVALID_ARGUMENTS, eval.apply("<add>"));
         Assertions.assertEquals("Hello -1", eval.apply("Hello <sub:1:2>"));
+        Assertions.assertEquals(Placeholder.INVALID_ARGUMENTS, eval.apply("<sub:X:2>"));
+        Assertions.assertEquals(Placeholder.INVALID_ARGUMENTS, eval.apply("<sub:1:X>"));
+        Assertions.assertEquals(Placeholder.INVALID_ARGUMENTS, eval.apply("<sub>"));
         Assertions.assertEquals("Hello 2", eval.apply("Hello <mul:1:2>"));
+        Assertions.assertEquals(Placeholder.INVALID_ARGUMENTS, eval.apply("<mul:X:2>"));
+        Assertions.assertEquals(Placeholder.INVALID_ARGUMENTS, eval.apply("<mul:1:X>"));
+        Assertions.assertEquals(Placeholder.INVALID_ARGUMENTS, eval.apply("<mul>"));
         Assertions.assertEquals("Hello 0.5", eval.apply("Hello <div:1:2>"));
+        Assertions.assertEquals(Placeholder.INVALID_ARGUMENTS, eval.apply("<div:X:2>"));
+        Assertions.assertEquals(Placeholder.INVALID_ARGUMENTS, eval.apply("<div:1:X>"));
+        Assertions.assertEquals(Placeholder.INVALID_ARGUMENTS, eval.apply("<div>"));
+        Assertions.assertEquals("HelloHelloHelloHelloHello", eval.apply("<rep:5:Hello>"));
+        Assertions.assertEquals(Placeholder.INVALID_ARGUMENTS, eval.apply("<rep:-1:Hello>"));
+        Assertions.assertEquals(Placeholder.INVALID_ARGUMENTS, eval.apply("<rep:x:Hello>"));
+        Assertions.assertEquals("Thi", eval.apply("<trunc_l:3:This is a very long string>"));
+        Assertions.assertEquals(Placeholder.INVALID_ARGUMENTS, eval.apply("<trunc_l:-1:This is a very long string>"));
+        Assertions.assertEquals(Placeholder.INVALID_ARGUMENTS, eval.apply("<trunc_l:X:This is a very long string>"));
+        Assertions.assertEquals(Placeholder.INVALID_ARGUMENTS, eval.apply("<trunc_l>"));
+        Assertions.assertEquals("ing", eval.apply("<trunc_r:3:This is a very long string>"));
+        Assertions.assertEquals(Placeholder.INVALID_ARGUMENTS, eval.apply("<trunc_r:-1:This is a very long string>"));
+        Assertions.assertEquals(Placeholder.INVALID_ARGUMENTS, eval.apply("<trunc_r:X:This is a very long string>"));
+        Assertions.assertEquals(Placeholder.INVALID_ARGUMENTS, eval.apply("<trunc_r>"));
+        Assertions.assertEquals("HelloXXXXX", eval.apply("<just_l:10:X:Hello>"));
+        Assertions.assertEquals("Hello", eval.apply("<just_l:5:X:Hello>"));
+        Assertions.assertEquals("Hello", eval.apply("<just_l:1:X:Hello>"));
+        Assertions.assertEquals(Placeholder.INVALID_ARGUMENTS, eval.apply("<just_l:0:X:Hello>"));
+        Assertions.assertEquals(Placeholder.INVALID_ARGUMENTS, eval.apply("<just_l:-1:X:Hello>"));
+        Assertions.assertEquals(Placeholder.INVALID_ARGUMENTS, eval.apply("<just_l:X:X:Hello>"));
+        Assertions.assertEquals(Placeholder.INVALID_ARGUMENTS, eval.apply("<just_l:10:XX:Hello>"));
+        Assertions.assertEquals(Placeholder.INVALID_ARGUMENTS, eval.apply("<just_l>"));
+        Assertions.assertEquals("XXXXXHello", eval.apply("<just_r:10:X:Hello>"));
+        Assertions.assertEquals("Hello", eval.apply("<just_r:5:X:Hello>"));
+        Assertions.assertEquals("Hello", eval.apply("<just_r:1:X:Hello>"));
+        Assertions.assertEquals(Placeholder.INVALID_ARGUMENTS, eval.apply("<just_r:0:X:Hello>"));
+        Assertions.assertEquals(Placeholder.INVALID_ARGUMENTS, eval.apply("<just_r:-1:X:Hello>"));
+        Assertions.assertEquals(Placeholder.INVALID_ARGUMENTS, eval.apply("<just_r:X:X:Hello>"));
+        Assertions.assertEquals(Placeholder.INVALID_ARGUMENTS, eval.apply("<just_r:10:XX:Hello>"));
+        Assertions.assertEquals(Placeholder.INVALID_ARGUMENTS, eval.apply("<just_r>"));
+        
     }
 
     @ParameterizedTest
@@ -227,18 +267,27 @@ public class CompositeComponentTest {
     @Test
     public void testInline() {
         StandaloneSlams slams0 = StandaloneSlams.of("en", PlaceholderStyle.ANGLE_BRACKETS, false, false);
-        StandaloneCompositeComponent component0 = new StandaloneCompositeComponent(slams0, "<hello><hello>", Placeholder.constant("hello", "world"));
-        Assertions.assertEquals("worldworld", component0.value(PlaceholderResolver.empty(), new Object[0]));
-        Assertions.assertEquals(2, component0.size());
+        StandaloneCompositeComponent component0_0 = new StandaloneCompositeComponent(slams0, "<hello><hello>", Placeholder.constant("hello", "world"));
+        Assertions.assertEquals("worldworld", component0_0.value(PlaceholderResolver.empty(), new Object[0]));
+        Assertions.assertEquals(2, component0_0.size());
+        StandaloneCompositeComponent component0_1 = new StandaloneCompositeComponent(slams0, "<rep:2:<hello>><rep:2:<hello>>", PlaceholderResolver.builder().builtIn().constant("hello", "world").build());
+        Assertions.assertEquals("worldworldworldworld", component0_1.value(PlaceholderResolver.empty(), new Object[0]));
+        Assertions.assertEquals(2, component0_1.size());
 
         StandaloneSlams slams1 = StandaloneSlams.of("en", PlaceholderStyle.ANGLE_BRACKETS, true, false);
-        StandaloneCompositeComponent component1 = new StandaloneCompositeComponent(slams1, "<hello><hello>", Placeholder.constant("hello", "world"));
-        Assertions.assertEquals("worldworld", component1.value(PlaceholderResolver.empty(), new Object[0]));
-        Assertions.assertEquals(2, component1.size());
+        StandaloneCompositeComponent component1_0 = new StandaloneCompositeComponent(slams1, "<hello><hello>", Placeholder.constant("hello", "world"));
+        Assertions.assertEquals("worldworld", component1_0.value(PlaceholderResolver.empty(), new Object[0]));
+        Assertions.assertEquals(2, component1_0.size());
+        StandaloneCompositeComponent component1_1 = new StandaloneCompositeComponent(slams1, "<rep:2:<hello>><rep:2:<hello>>", PlaceholderResolver.builder().builtIn().constant("hello", "world").build());
+        Assertions.assertEquals("worldworldworldworld", component1_1.value(PlaceholderResolver.empty(), new Object[0]));
+        Assertions.assertEquals(2, component1_1.size());
 
         StandaloneSlams slams2 = StandaloneSlams.of("en", PlaceholderStyle.ANGLE_BRACKETS, true, true);
-        StandaloneCompositeComponent component2 = new StandaloneCompositeComponent(slams2, "<hello><hello>", Placeholder.constant("hello", "world"));
-        Assertions.assertEquals("worldworld", component2.value(PlaceholderResolver.empty(), new Object[0]));
-        Assertions.assertEquals(1, component2.size());
+        StandaloneCompositeComponent component2_0 = new StandaloneCompositeComponent(slams2, "<hello><hello>", Placeholder.constant("hello", "world"));
+        Assertions.assertEquals("worldworld", component2_0.value(PlaceholderResolver.empty(), new Object[0]));
+        Assertions.assertEquals(1, component2_0.size());
+        StandaloneCompositeComponent component2_1 = new StandaloneCompositeComponent(slams2, "<rep:2:<hello>><rep:2:<hello>>", PlaceholderResolver.builder().builtIn().constant("hello", "world").build());
+        Assertions.assertEquals("worldworldworldworld", component2_1.value(PlaceholderResolver.empty(), new Object[0]));
+        Assertions.assertEquals(1, component2_1.size());
     }
 }

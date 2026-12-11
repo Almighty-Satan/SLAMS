@@ -141,6 +141,12 @@ SLAMS provides built-in placeholders that can be enabled by calling `Placeholder
 | `mul`       | Multiplies the first and second argument.                                                                                                    | `<mul:2:2>`                                                           |
 | `div`       | Divides the first argument by the second.                                                                                                    | `<div:4:2>`                                                           |
 | `sdf`       | Formats the current date with the given [SimpleDateFormat](https://docs.oracle.com/javase/8/docs/api/java/text/SimpleDateFormat.html).       | `<sdf:yyyy-MM-dd>`                                                    |
+| `rep`       | Repeat the second argument the number of times given by the first argument.                                                                  | `<rep:5:Hello>`                                                       |
+| `trunc_l`   | Truncate the second argument to the number of characters given by the first argument keeping the leftmost characters.                        | `<trunc_l:3:This is a very long string>`                              |
+| `trunc_r`   | Truncate the second argument to the number of characters given by the first argument keeping the rightmost characters.                       | `<trunc_r:3:This is a very long string>`                              |
+| `just_l`    | Left justify the the third argument to the number of characters given by the first argument using the character from the second argument.    | `<just_l:10:X:Hello>`                                                 |
+| `just_r`    | Right justify the the third argument to the number of characters given by the first argument using the character from the second argument.   | `<just_r:10:X:Hello>`                                                 |
+
 
 ### Build-In Bukkit Placeholders
 The `bukkit` module also prodives some additional placeholders that can be enabled using `BukkitPlaceholders#addBuiltIn(PlaceholderResolver.Builder)`.

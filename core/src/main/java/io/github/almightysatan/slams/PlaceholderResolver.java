@@ -20,6 +20,7 @@
 
 package io.github.almightysatan.slams;
 
+import io.github.almightysatan.slams.impl.TriFunction;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -528,23 +529,37 @@ public interface PlaceholderResolver {
          *     <li>mul</li>
          *     <li>div</li>
          *     <li>sdf</li>
+         *     <li>rep</li>
+         *     <li>trunc_l</li>
+         *     <li>trunc_r</li>
+         *     <li>just_l</li>
+         *     <li>just_r</li>
          * </ul>
          *
          * @return this {@link Builder}
          */
         default @NotNull Builder builtIn() {
+            abstract class BuiltInPlaceholder implements Placeholder {
+
+                private final String key;
+
+                private BuiltInPlaceholder(String key) {
+                    this.key = key;
+                }
+
+                @Override
+                public @NotNull String key() {
+                    return this.key;
+                }
+
+                @Override
+                public boolean constexpr() {
+                    return true;
+                }
+            }
+
             BiFunction<String, BiFunction<BigDecimal, BigDecimal, Boolean>, Placeholder> numberComparison = (key, fun) ->
-                    new Placeholder() {
-                        @Override
-                        public @NotNull String key() {
-                            return key;
-                        }
-        
-                        @Override
-                        public boolean constexpr() {
-                            return true;
-                        }
-        
+                    new BuiltInPlaceholder(key) {
                         @Override
                         public @NotNull <T> Component<T> value(@NotNull Object @NotNull [] contexts,
                                 @Unmodifiable @NotNull List<@NotNull Argument<T>> arguments, Component.@NotNull ValueFactory<T> factory) {
@@ -564,7 +579,7 @@ public interface PlaceholderResolver {
                                 @NotNull Component.ValueFactory<T> factory) {
                             if (arguments.size() != 3 && arguments.size() != 4)
                                 return factory.processedPlaceholder(INVALID_ARGUMENTS);
-                            
+
                             try {
                                 BigDecimal arg0 = arguments.get(0) != null ? new BigDecimal(arguments.get(0).stringValue()) : null;
                                 BigDecimal arg1 = arguments.get(1) != null ? new BigDecimal(arguments.get(1).stringValue()) : null;
@@ -587,19 +602,9 @@ public interface PlaceholderResolver {
                     };
 
             BiFunction<String, BiFunction<BigDecimal, BigDecimal, BigDecimal>, Placeholder> numberOperation = (key, fun) ->
-                    new Placeholder() {
+                    new BuiltInPlaceholder(key) {
                         @Override
-                        public @NotNull String key() {
-                            return key;
-                        }
-
-                        @Override
-                        public boolean constexpr() {
-                            return true;
-                        }
-
-                        @Override
-                        public @NotNull <T> Component<T> value(@NotNull Object @NotNull [] contexts, @Unmodifiable @NotNull List<@NotNull Argument<T>> arguments, 
+                        public @NotNull <T> Component<T> value(@NotNull Object @NotNull [] contexts, @Unmodifiable @NotNull List<@NotNull Argument<T>> arguments,
                                 @NotNull Component.ValueFactory<T> factory) {
                             if (arguments.size() != 2)
                                 return factory.component(INVALID_ARGUMENTS);
@@ -635,6 +640,94 @@ public interface PlaceholderResolver {
                         }
                     };
 
+            BiFunction<String, BiFunction<Integer, String, String>, Placeholder> stringOp = (key, fun) ->
+                    new BuiltInPlaceholder(key) {
+                        @Override
+                        public @NotNull <T> Component<T> value(@NotNull Object @NotNull [] contexts,
+                                @Unmodifiable @NotNull List<@NotNull Argument<T>> arguments, Component.@NotNull ValueFactory<T> factory) {
+                            if (arguments.size() != 2)
+                                return factory.component(INVALID_ARGUMENTS);
+
+                            try {
+                                int a0 = Integer.parseInt(arguments.get(0).stringValue());
+                                if (a0 <= 0)
+                                    return factory.component(INVALID_ARGUMENTS);
+                                return factory.component(fun.apply(a0, arguments.get(1).stringValue()));
+                            } catch (NumberFormatException e) {
+                                return factory.component(INVALID_ARGUMENTS);
+                            }
+                        }
+
+                        @Override
+                        public <T> @NotNull ProcessedPlaceholder<T> processArguments(@Unmodifiable @NotNull List<@Nullable Argument<T>> arguments, @NotNull Component.ValueFactory<T> factory) {
+                            if (arguments.size() != 2)
+                                return factory.processedPlaceholder(INVALID_ARGUMENTS);
+
+                            try {
+                                Integer arg0 = arguments.get(0) != null ? Integer.parseInt(arguments.get(0).stringValue()) : null;
+
+                                return (contexts0, arguments0, factory0) -> {
+                                    try {
+                                        int a0 = arg0 != null ? arg0 : Integer.parseInt(arguments0.get(0).stringValue());
+                                        String a1 = arguments0.get(1).stringValue();
+                                        if (a0 <= 0)
+                                            return factory.component(INVALID_ARGUMENTS);
+                                        return factory.component(fun.apply(a0, a1));
+                                    } catch (NumberFormatException e) {
+                                        return factory0.component(INVALID_ARGUMENTS);
+                                    }
+                                };
+                            } catch(NumberFormatException e) {
+                                return factory.processedPlaceholder(INVALID_ARGUMENTS);
+                            }
+                        }
+                    };
+
+            BiFunction<String, TriFunction<Integer, String, String, String>, Placeholder> stringCharOp = (key, fun) ->
+                    new BuiltInPlaceholder(key) {
+                        @Override
+                        public @NotNull <T> Component<T> value(@NotNull Object @NotNull [] contexts,
+                                @Unmodifiable @NotNull List<@NotNull Argument<T>> arguments, Component.@NotNull ValueFactory<T> factory) {
+                            if (arguments.size() != 3 || arguments.get(1).stringValue().length() != 1)
+                                return factory.component(INVALID_ARGUMENTS);
+
+                            try {
+                                int a0 = Integer.parseInt(arguments.get(0).stringValue());
+                                if (a0 <= 0)
+                                    return factory.component(INVALID_ARGUMENTS);
+                                return factory.component(fun.apply(a0,
+                                        arguments.get(1).stringValue(), arguments.get(2).stringValue()));
+                            } catch (NumberFormatException e) {
+                                return factory.component(INVALID_ARGUMENTS);
+                            }
+                        }
+
+                        @Override
+                        public <T> @NotNull ProcessedPlaceholder<T> processArguments(@Unmodifiable @NotNull List<@Nullable Argument<T>> arguments, @NotNull Component.ValueFactory<T> factory) {
+                            if (arguments.size() != 3 || (arguments.get(1) != null && arguments.get(1).stringValue().length() != 1))
+                                return factory.processedPlaceholder(INVALID_ARGUMENTS);
+
+                            try {
+                                Integer arg0 = arguments.get(0) != null ? Integer.parseInt(arguments.get(0).stringValue()) : null;
+
+                                return (contexts0, arguments0, factory0) -> {
+                                    try {
+                                        int a0 = arg0 != null ? arg0 : Integer.parseInt(arguments0.get(0).stringValue());
+                                        String a1 = arguments0.get(1).stringValue();
+                                        String a2 = arguments0.get(2).stringValue();
+                                        if (a0 <= 0 || a1.length() != 1)
+                                            return factory.component(INVALID_ARGUMENTS);
+                                        return factory.component(fun.apply(a0, a1, a2));
+                                    } catch (NumberFormatException e) {
+                                        return factory0.component(INVALID_ARGUMENTS);
+                                    }
+                                };
+                            } catch(NumberFormatException e) {
+                                return factory.processedPlaceholder(INVALID_ARGUMENTS);
+                            }
+                        }
+                    };
+
             this.add(Placeholder.comparison("if_eq", String::equals));
             this.add(Placeholder.comparison("if_ne", (arg0, arg1) -> !arg0.equals(arg1)));
 
@@ -659,6 +752,15 @@ public interface PlaceholderResolver {
                     return Placeholder.INVALID_FORMAT;
                 }
             }));
+
+            this.add(stringOp.apply("rep", (arg0, arg1) -> String.join("", Collections.nCopies(arg0, arg1))));
+            this.add(stringOp.apply("trunc_l", (arg0, arg1) -> arg1.length() <= arg0 ? arg1 : arg1.substring(0, arg0)));
+            this.add(stringOp.apply("trunc_r", (arg0, arg1) -> arg1.length() <= arg0 ? arg1 : arg1.substring(arg1.length() - arg0)));
+            this.add(stringCharOp.apply("just_l", (arg0, arg1, arg2) ->
+                    arg2 + String.join("", Collections.nCopies(Math.max(0, arg0 - arg2.length()), arg1))));
+            this.add(stringCharOp.apply("just_r", (arg0, arg1, arg2) ->
+                    String.join("", Collections.nCopies(Math.max(0, arg0 - arg2.length()), arg1)) + arg2));
+
             return this;
         }
     }
