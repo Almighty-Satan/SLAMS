@@ -1,6 +1,6 @@
 [versions]
 annotations = "26.1.0"
-junit = "5.14.4"
+junit = "5.14.5"
 jreleaser = "1.26.0"
 
 minimessage = "5.2.0"
